@@ -255,7 +255,7 @@ class App extends Component {
 									<p>Connecting to wallet...</p>
 								</div>
 							</div>
-						) : (
+						) : !this.state.error && (
 							<div className="row content">
 								<div className="col user-controls">
 
