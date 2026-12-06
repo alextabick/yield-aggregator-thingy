@@ -1,80 +1,112 @@
 # Defi Yield Aggregator
-This project is a simple decentrialized app where a user can deposit DAI into our smart contract.
-Once funds are deposited, the contract compares the interest rate of Compound & Aave, and deposits
-funds to whichever has the highest interest rate. The user can rebalance his/her funds to ensure
-that the funds are still currently in the higher interest rate protocol, and can also withdraw at
-any time.
+
+Deposit DAI into a smart contract that compares Compound-style and Aave-style rates, parks funds in the higher one, and lets you rebalance or withdraw.
+
+**Note:** Live Compound V2 / Aave V2 markets on current Ethereum mainnet are paused or deprecated. This project now deploys **local mock protocols** by default so deposit / rebalance / withdraw work end-to-end without Infura or an archive node.
 
 ## Technology Stack & Tools
 
-- Solidity (Writing Smart Contract)
-- Javascript (React & Testing)
-- [Web3](https://web3js.readthedocs.io/en/v1.5.2/) (Blockchain Interaction)
-- [Truffle](https://www.trufflesuite.com/docs/truffle/overview) (Development Framework)
-- [Ganache-cli](https://github.com/trufflesuite/ganache) (For Local Blockchain)
-- [Infura.io](https://infura.io/) (For copying the Ethereum mainnet)
-- [MetaMask](https://metamask.io/) (Ethereum Wallet)
-- Openzeppelin (Solidity Math)
+- Solidity (smart contracts + local mocks)
+- Javascript (React & tests)
+- [Web3](https://web3js.readthedocs.io/en/v1.5.2/)
+- [Truffle](https://archive.trufflesuite.com/docs/truffle/)
+- [Ganache](https://github.com/trufflesuite/ganache)
+- [MetaMask](https://metamask.io/)
+- OpenZeppelin SafeMath
 
 ## Requirements
-- Install [NodeJS](https://nodejs.org/en/), I recommend using node version 10.16.3 to avoid any potential dependency issues
-- Create or log in to your [Infura.io](https://infura.io/login) account and create a new project, and save your project ID located in your project settings, you'll need this when starting the ganache-cli server.
-- Install [MetaMask](https://metamask.io/) in your browser.
-- Install [Ganache-cli](https://github.com/trufflesuite/ganache). To see if you have ganache-cli installed, in your command line type `ganache-cli --version`. To install, in your command line type `npm install ganache-cli --global`
+
+- Node.js **v16+** (v18 or v20 LTS recommended)
+- MetaMask browser extension
 
 ## Setting Up
-### 1. Clone the Repository:
-`$ git clone https://github.com/dappuniversity/yield-aggregator.git`
 
-### 2. Install Dependencies:
-```
-$ cd yield-aggregator
-$ npm install 
+### 1. Install dependencies
+
+```bash
+npm install
 ```
 
-### 3. Start Ganache-cli
-In a separate CMD prompt/terminal run:
-```
-$ ganache-cli -f https://mainnet.infura.io/v3/<Your-Project-ID> -m <Your-Mnemonic-Phrase> -u 0x9759A6Ac90977b93B58547b4A71c78317f391A28 -p 7545
-```
+### 2. Start local Ganache
 
-Replace `Your-Project-ID` with your Infura Project ID located in the settings of your project.
-Replace `Your-Mnemonic-Phrase` with your own mnemonic phrase. If you don't have a mnemonic phrase to include you can omit it:
-```
-$ ganache-cli -f https://mainnet.infura.io/v3/<Your-Project-ID> -u 0x9759A6Ac90977b93B58547b4A71c78317f391A28 -p 7545
+```bash
+npm run ganache
 ```
 
-If you didn't include a mnemonic phrase, after starting the ganache server it will supply you with one, plus 10 accounts you can use,
-I recommend saving that mnemonic phrase to use it when you need to start (or restart) ganache, and import the 1st private key listed in MetaMask so you can interact with the frontend.
+This starts a local chain on `http://127.0.0.1:7545` with network / chain id `5777`.
 
-### 4. Migrate Smart Contracts
-`$ truffle migrate --reset`
+### 3. Migrate (deploys mocks + Aggregator)
 
-### 5. Mint DAI
-`$ node ./mint-dai/dai.js`
+```bash
+npm run migrate
+```
 
-### 6. Run Frontend Application
-In a separate CMD prompt/terminal run:
-`$ npm start`
+Migration also mints **10,000 mock DAI** to the first Ganache account.
 
-### 6. (Optional) Test Smart Contracts
-`$ truffle test`
+### 4. (Optional) Mint more DAI
+
+```bash
+npm run mint-dai
+```
+
+### 5. Connect MetaMask
+
+1. Add network:
+   - RPC URL: `http://127.0.0.1:7545`
+   - Chain ID: `5777`
+   - Currency: `ETH`
+2. Import the first private key printed by Ganache.
+3. After restarting Ganache, use MetaMask → Settings → Advanced → **Reset account**.
+
+### 6. Run the frontend
+
+```bash
+npm start
+```
+
+### 7. Run contract tests
+
+With Ganache running:
+
+```bash
+npm run test:contracts
+```
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `npm run ganache` | Local chain (mocks) |
+| `FORK=1 npm run ganache` | Optional mainnet fork (legacy; markets may be paused) |
+| `npm run migrate` | Compile + deploy |
+| `npm run mint-dai` | Mint mock DAI to account 0 |
+| `npm run test:contracts` | Truffle tests |
+| `npm start` / `npm run build` | React app (OpenSSL legacy provider set for Node 17+) |
+
+## How the mocks work
+
+- **MockDAI** — mintable ERC20
+- **MockCDAI** — Compound-like mint/redeem + `supplyRatePerBlock` (default ~3% APY)
+- **MockAaveLendingPool** + **MockAToken** — Aave-like deposit/withdraw + liquidity rate (default ~2% APY)
+
+`Aggregator` takes these addresses in its constructor. The UI reads `dai()`, `cDai()`, and `aaveLendingPool()` from the deployed contract, so it stays in sync with migrations.
 
 ## Potential Errors
-```
-Error: Returned values aren't valid, did it run Out of Gas? You might also see this error if you are not using the correct ABI for the contract you are retrieving data from, requesting data from a block number that does not exist, or querying a node which is not fully synced
-```
-
-This error can happen if you update the smart contract by running a migration. To solve this error, restart your Ganache-cli, run migrations, and mint DAI to your account (Essentially repeat steps 3-5 in project setup). You may have to also reset your MetaMask transactions if you completed any previous transactions, see error below.
 
 ```
-RPC Error: Error: [ethjs-query] while formatting outputs from RPC '{"value":{"code":-32603,"data":{"message":"the tx doesn't have the correct nonce...
+Aggregator smart contract not detected on network ...
 ```
 
-You may come across this error while making a transaction, this error can happens if you previously handled any transaction with your MetaMask account and restarted your ganache-cli server. You'll have to reset your MetaMask account by going into your MetaMask settings > advanced > reset account.
+MetaMask is not on the Ganache network, or migrations have not been run. Use chain id `5777` and `npm run migrate`.
 
 ```
-Error: while migrating Migrations: Returned error: project ID does not have access to archive state
+error:0308010C:digital envelope routines::unsupported
 ```
 
-This error may come up while trying to run `$ truffle test`, to solve this issue, simply restart your ganache-cli. This will mean having to re-mint your account with DAI
+Node 17+ needs the OpenSSL legacy provider. The npm scripts already set `NODE_OPTIONS=--openssl-legacy-provider`.
+
+```
+the tx doesn't have the correct nonce...
+```
+
+Reset the MetaMask account after restarting Ganache.

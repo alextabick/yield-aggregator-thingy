@@ -74,11 +74,10 @@ contract Aggregator {
     address public locationOfFunds; // Keep track of where the user balance is stored
     uint256 public amountDeposited;
 
-    DAI dai = DAI(0x6B175474E89094C44Da98b954EedeAC495271d0F);
-    cDAI cDai = cDAI(0x5d3a536E4D6DbD6114cc1Ead35777bAB948E3643);
-    aDAI aDai = aDAI(0x028171bCA77440897B824Ca71D1c56caC55b68A3);
-    AaveLendingPool aaveLendingPool =
-        AaveLendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
+    DAI public dai;
+    cDAI public cDai;
+    aDAI public aDai;
+    AaveLendingPool public aaveLendingPool;
 
     // Events
     event Deposit(address owner, uint256 amount, address depositTo);
@@ -90,9 +89,18 @@ contract Aggregator {
         _;
     }
 
-    // Constructor
-    constructor() public {
+    // Constructor — addresses are injected so local mocks or mainnet forks both work
+    constructor(
+        address _dai,
+        address _cDai,
+        address _aDai,
+        address _aaveLendingPool
+    ) public {
         owner = msg.sender;
+        dai = DAI(_dai);
+        cDai = cDAI(_cDai);
+        aDai = aDAI(_aDai);
+        aaveLendingPool = AaveLendingPool(_aaveLendingPool);
     }
 
     // Functions

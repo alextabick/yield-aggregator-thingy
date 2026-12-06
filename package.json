@@ -1,7 +1,7 @@
 {
-  "name": "eth-marketplace",
+  "name": "yield-aggregator",
   "version": "0.1.0",
-  "description": "An Ethereum Marketplace",
+  "description": "DeFi Yield Aggregator — deposit DAI into Compound or Aave based on APY",
   "author": "gregory@dappuniversity.com",
   "dependencies": {
     "babel-polyfill": "6.26.0",
@@ -19,14 +19,19 @@
     "react-bootstrap": "^1.6.0",
     "react-dom": "^17.0.2",
     "react-scripts": "^4.0.3",
-    "truffle": "^5.3.7",
+    "truffle": "^5.11.5",
     "web3": "^1.3.6"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "NODE_OPTIONS=--openssl-legacy-provider react-scripts start",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider react-scripts build",
+    "test": "NODE_OPTIONS=--openssl-legacy-provider react-scripts test",
+    "eject": "react-scripts eject",
+    "ganache": "node ./scripts/start-ganache.js",
+    "migrate": "truffle migrate --reset --skip-dry-run",
+    "mint-dai": "node ./mint-dai/dai.js",
+    "test:contracts": "truffle test",
+    "compile": "truffle compile"
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -36,5 +41,12 @@
     "not dead",
     "not ie <= 11",
     "not op_mini all"
-  ]
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "devDependencies": {
+    "ganache": "^7.9.2",
+    "solc": "^0.5.16"
+  }
 }
